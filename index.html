@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الذكاء الاصطناعي - تطوير الخال</title>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        body { 
+            background-color: #f0f2f5; 
+            color: #1c1e21; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+        }
+        header { 
+            background-color: #ffffff; 
+            padding: 15px 20px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e4e6eb; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .logo-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #050505;
+        }
+        .contact-btn {
+            background-color: #e4e6eb;
+            color: #050505;
+            padding: 8px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            cursor: pointer;
+        }
+        .contact-btn:hover {
+            background-color: #d8dadf;
+        }
+        #chat-container { 
+            flex: 1; 
+            padding: 20px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+        }
+        .message { 
+            max-width: 80%; 
+            padding: 12px 16px; 
+            border-radius: 18px; 
+            line-height: 1.5; 
+            font-size: 0.95rem;
+        }
+        .user { 
+            background-color: #0084ff; 
+            color: white; 
+            align-self: flex-start; 
+            border-bottom-right-radius: 4px;
+        }
+        .ai { 
+            background-color: #ffffff; 
+            color: #050505;
+            align-self: flex-end; 
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            border: 1px solid #e4e6eb;
+        }
+        #status { 
+            text-align: center; 
+            font-size: 0.85rem; 
+            color: #65676b; 
+            padding: 8px; 
+            background-color: #fff;
+            border-bottom: 1px solid #e4e6eb;
+        }
+        #input-container { 
+            padding: 15px; 
+            background-color: #ffffff; 
+            display: flex; 
+            gap: 10px; 
+            border-top: 1px solid #e4e6eb;
+        }
+        input { 
+            flex: 1; 
+            padding: 12px 18px; 
+            background-color: #f0f2f5; 
+            border: 1px solid transparent; 
+            border-radius: 24px; 
+            color: #050505; 
+            font-size: 0.95rem;
+            outline: none; 
+        }
+        input:focus { 
+            border-color: #0084ff; 
+            background-color: #fff;
+        }
+        button { 
+            padding: 12px 24px; 
+            background-color: #0084ff; 
+            color: white; 
+            border: none; 
+            border-radius: 24px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        button:disabled { 
+            background-color: #e4e6eb; 
+            color: #bcc0c4; 
+            cursor: not-allowed; 
+        }
+    </style>
+    <!-- استدعاء مكتبة تشغيل نماذج الذكاء الاصطناعي داخل المتصفح -->
+    <script type="module">
+        import { pipeline } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1';
+        window.pipeline = pipeline;
+    </script>
+</head>
+<body>
+
+    <header>
+        <div class="logo-title">🤖 ذكاء اصطناعي متميز</div>
+        <!-- خيار التواصل المطور المحدث -->
+        <div class="contact-btn" id="dev-contact">
+            📞 تواصل مع المطور (الخال)
+        </div>
+    </header>
+    
+    <div id="status">جاري تجهيز محرك الذكاء الاصطناعي... (يرجى الانتظار للحظات)</div>
+
+    <div id="chat-container">
+        <div class="message ai">أهلاً بكم في نظام الذكاء الاصطناعي من تطوير الخال. أنا جاهز تماماً للعمل ومعالجة بياناتك محلياً وبأعلى كفاءة. تفضل بطرح سؤالك!</div>
+    </div>
+
+    <div id="input-container">
+        <input type="text" id="user-input" placeholder="اكتب استفسارك هنا..." disabled onkeypress="if(event.key === 'Enter') generateResponse()">
+        <button id="send-btn" onclick="generateResponse()" disabled>إرسال</button>
+    </div>
+
+    <script>
+        let generator;
+        const statusDiv = document.getElementById('status');
+        const inputField = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const chatContainer = document.getElementById('chat-container');
+
+        // إضافة روابط التواصل الخاصة بك مباشرة بالكود
+        const telegramLink = "https://t.me/i_tth"; 
+        const whatsappLink = "https://wa.me/963958708905";
+        
+        // نافذة الاختيار الذكية عند الضغط على زر التواصل
+        document.getElementById('dev-contact').addEventListener('click', function() {
+            const choice = confirm("للتواصل مع المطور الخال:\n\nاضغط 'موافق' للذهاب إلى التليجرام\nاضغط 'إلغاء' للاتصال عبر الواتساب");
+            if (choice) {
+                window.open(telegramLink, '_blank');
+            } else {
+                window.open(whatsappLink, '_blank');
+            }
+        });
+
+        async function initAI() {
+            try {
+                generator = await window.pipeline('text-generation', 'Xenova/Qwen1.5-0.5B-Chat');
+                statusDiv.innerText = "⚡ الذكاء الاصطناعي جاهز الآن ومستقل تماماً ⚡";
+                inputField.disabled = false;
+                sendBtn.disabled = false;
+            } catch (error) {
+                statusDiv.innerText = "تنبيه: فشل تحميل النموذج، يرجى التحقق من اتصال الإنترنت.";
+                console.error(error);
+            }
+        }
+
+        setTimeout(initAI, 2000);
+
+        async function generateResponse() {
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            appendMessage(text, 'user');
+            inputField.value = '';
+
+            const aiMessageDiv = appendMessage('جاري التفكير وصياغة الرد...', 'ai');
+
+            try {
+                const prompt = `<|im_start|>system\nأنت ذكاء اصطناعي عبقري ومساعد تقني محترف ومطور بواسطة 'الخال'. إجاباتك دقيقة جداً ومباشرة ومفيدة للمستخدم باللغة العربية.<|im_end|>\n<|im_start|>user\n${text}<|im_end|>\n<|im_start|>assistant\n`;
+                
+                const output = await generator(prompt, {
+                    max_new_tokens: 200,
+                    temperature: 0.6,
+                    loop_breaker: true
+                });
+
+                let rawResult = output[0].generated_text;
+                let cleanResult = rawResult.split('<|im_start|>assistant\n')[1] || rawResult;
+                cleanResult = cleanResult.replace('<|im_end|>', '').trim();
+
+                aiMessageDiv.innerText = cleanResult;
+            } catch (err) {
+                aiMessageDiv.innerText = "عذراً، حدث خطأ أثناء معالجة النص.";
+                console.error(err);
+            }
+        }
+
+        function appendMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.innerText = text;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return div;
+        }
+    </script>
+</body>
+</html>
